@@ -1,0 +1,8 @@
+# 忽略个人名单与本地数据文件，防止隐私泄露
+*.txt
+*.csv
+*.json
+follower.js
+following.js
+.DS_Store
+Thumbs.db
