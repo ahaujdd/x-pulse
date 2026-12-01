@@ -1022,6 +1022,97 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .verify-row {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .verify-input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verify-input {
+      width: 112px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      outline: none;
+    }
+
+    .verify-input:focus { border-color: var(--primary); }
+
+    .diff-banner.warn-mode {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(251, 113, 133, 0.15));
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .gate-box {
+      max-width: 620px;
+      margin: 18px auto;
+      padding: 24px 22px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.08), rgba(251, 113, 133, 0.06));
+      text-align: left;
+    }
+
+    .gate-box h3 {
+      font-size: 16px;
+      color: var(--amber);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gate-reasons {
+      margin: 10px 0 14px 18px;
+      font-size: 13px;
+      color: var(--text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gate-tip {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .guard-unlocked-bar {
+      padding: 9px 16px;
+      background: rgba(251, 191, 36, 0.12);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--amber);
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     footer {
       margin-top: 26px;
       text-align: center;
@@ -1040,7 +1131,7 @@
         <div>
           <h1>
             <span>X-Pulse</span>
-            <span class="pro-pill">FREE · OFFLINE</span>
+            <span class="pro-pill">v1.1 · FREE OFFLINE</span>
           </h1>
           <p data-i18n="subtitle">100% 本地离线运行的 X 粉丝关系、取关追踪与战报生成工具</p>
         </div>
@@ -1091,6 +1182,13 @@
           <span data-i18n="dropHint">点击选择或拖拽 .txt / .csv / follower.js</span>
           <span id="snaps-followers" style="color:var(--muted);"></span>
         </div>
+        <div class="verify-row" data-stop-drop="1">
+          <label class="verify-input-group" for="exp-followers">
+            <span data-i18n="expLabel">X 主页显示总数（选填校验）</span>
+            <input type="number" min="1" class="verify-input" id="exp-followers" placeholder="如 1608" />
+          </label>
+          <span id="verify-followers"></span>
+        </div>
       </div>
 
       <div class="dropzone" id="drop-following" tabindex="0" role="button">
@@ -1106,6 +1204,13 @@
         <div class="dz-foot">
           <span data-i18n="dropHint2">点击选择或拖拽 .txt / .csv / following.js</span>
           <span id="snaps-following" style="color:var(--muted);"></span>
+        </div>
+        <div class="verify-row" data-stop-drop="1">
+          <label class="verify-input-group" for="exp-following">
+            <span data-i18n="expLabel">X 主页显示总数（选填校验）</span>
+            <input type="number" min="1" class="verify-input" id="exp-following" placeholder="如 1367" />
+          </label>
+          <span id="verify-following"></span>
         </div>
       </div>
     </section>
@@ -1248,6 +1353,7 @@
             <div class="slot-row">
               <select class="select" id="diff-old-sel"></select>
               <button class="btn btn-sm" id="btn-diff-old-up" data-i18n="upOld">导入旧文件</button>
+              <button class="btn btn-sm btn-danger" id="btn-del-old-snap" title="删除选中的旧快照" disabled>🗑️</button>
               <input type="file" id="file-diff-old" accept=".txt,.csv,.js,.json,text/plain" />
             </div>
           </div>
@@ -1257,6 +1363,7 @@
             <div class="slot-row">
               <select class="select" id="diff-new-sel"></select>
               <button class="btn btn-sm btn-primary" id="btn-diff-new-up" data-i18n="upNew">导入新文件</button>
+              <button class="btn btn-sm btn-danger" id="btn-del-new-snap" title="删除选中的新快照" disabled>🗑️</button>
               <input type="file" id="file-diff-new" accept=".txt,.csv,.js,.json,text/plain" />
             </div>
           </div>
@@ -1322,6 +1429,7 @@
         </div>
 
         <div class="meta-bar" id="diff-meta"></div>
+        <div class="guard-unlocked-bar" id="guard-unlocked-bar" style="display:none;"></div>
         <div class="list-scroll" id="diff-list"></div>
       </div>
     </section>
@@ -1383,6 +1491,7 @@
           <option value="following">作为「关注名单（Following）」导入</option>
         </select>
         <input class="input" id="paste-label" placeholder="备注名称，例如 2026-12-01" style="flex:1;" />
+        <input class="input" type="number" min="1" id="paste-expected" placeholder="X 主页总数（选填校验）" style="width:170px;" />
       </div>
       <textarea class="paste-area" id="paste-text" placeholder="每行粘贴一个 @username，或直接从 X 粉丝列表页全选复制粘贴，工具会自动提取其中的 @用户名并去重..."></textarea>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -1452,6 +1561,7 @@
           followingTitle: '关注名单（Following）',
           dropHint: '点击选择或拖拽 .txt / .csv / follower.js',
           dropHint2: '点击选择或拖拽 .txt / .csv / following.js',
+          expLabel: 'X 主页显示总数（选填校验）',
           tabRel: '关系体检（三组）',
           tabDiff: '取关 & 新增追踪',
           tabShare: '战报图生成器（PNG）',
@@ -1523,6 +1633,7 @@
           followingTitle: 'Following List',
           dropHint: 'Click or drop .txt / .csv / follower.js',
           dropHint2: 'Click or drop .txt / .csv / following.js',
+          expLabel: 'X Profile Total (optional check)',
           tabRel: 'Relationship Audit',
           tabDiff: 'Unfollowers & New Fans',
           tabShare: 'Share Card (PNG)',
@@ -1759,6 +1870,82 @@
         };
       }
 
+      function parseExpectedTotal(val) {
+        const n = parseInt(String(val || '').replace(/[,_\s]/g, ''), 10);
+        return Number.isFinite(n) && n > 0 ? n : null;
+      }
+
+      /**
+       * 单份快照完整性校验：
+       * - 允许 X 主页缓存延迟或少量停用号误差（≤5 人或 ≤1.5% 视为通过）
+       * - 缺失 6~15 人且 ≤3% 给出轻度提示（warn）
+       * - 缺失 >15 人或 >3% 判定为疑似未加载全（incomplete），拦截历史对比以防误报
+       */
+      function evaluateSnapshotHealth(snap) {
+        if (!snap) return { status: 'unverified', missing: 0, missingPct: 0, expectedTotal: null };
+        const exp = parseExpectedTotal(snap.expectedTotal);
+        if (!exp) return { status: 'unverified', missing: 0, missingPct: 0, expectedTotal: null };
+        const missing = Math.max(0, exp - snap.count);
+        const missingPct = (missing / exp) * 100;
+        if (missing <= 5 || missingPct <= 1.5) {
+          return { status: 'ok', missing, missingPct, expectedTotal: exp };
+        }
+        if (missing <= 15 && missingPct <= 3) {
+          return { status: 'warn', missing, missingPct, expectedTotal: exp };
+        }
+        return { status: 'incomplete', missing, missingPct, expectedTotal: exp };
+      }
+
+      /**
+       * 历史对比完整性门禁：
+       * 1) 新/旧名单任一与 X 主页预期总数偏差过大（incomplete）
+       * 2) 即使未填预期总数，若新名单较旧名单异常骤降（净减 ≥10% 且 ≥20 人，或单次流失 ≥15% 且 ≥25 人），也自动拦截防虚拟列表漏人误报
+       */
+      function evaluateDiffGuard(oldSnap, newSnap, diff) {
+        if (!oldSnap || !newSnap || !diff) {
+          return { blocked: false, reasons: [], oldHealth: null, newHealth: null };
+        }
+        const oldHealth = evaluateSnapshotHealth(oldSnap);
+        const newHealth = evaluateSnapshotHealth(newSnap);
+        const reasons = [];
+
+        if (newHealth.status === 'incomplete') {
+          reasons.push({
+            code: 'new_incomplete',
+            actual: newSnap.count,
+            expected: newHealth.expectedTotal,
+            missing: newHealth.missing,
+            missingPct: newHealth.missingPct
+          });
+        }
+        if (oldHealth.status === 'incomplete') {
+          reasons.push({
+            code: 'old_incomplete',
+            actual: oldSnap.count,
+            expected: oldHealth.expectedTotal,
+            missing: oldHealth.missing,
+            missingPct: oldHealth.missingPct
+          });
+        }
+
+        const netDrop = oldSnap.count - newSnap.count;
+        const netDropPct = oldSnap.count > 0 ? (netDrop / oldSnap.count) * 100 : 0;
+        const removedPct = oldSnap.count > 0 ? (diff.removed.length / oldSnap.count) * 100 : 0;
+        if (oldSnap.count >= 50 && ((netDrop >= 20 && netDropPct >= 10) || (diff.removed.length >= 25 && removedPct >= 15))) {
+          reasons.push({
+            code: 'sudden_drop',
+            oldCount: oldSnap.count,
+            newCount: newSnap.count,
+            drop: Math.max(0, netDrop),
+            dropPct: Math.max(0, netDropPct),
+            removed: diff.removed.length,
+            removedPct
+          });
+        }
+
+        return { blocked: reasons.length > 0, reasons, oldHealth, newHealth };
+      }
+
       function sortList(arr, mode, isObj = false) {
         if (mode === 'original') return arr;
         return arr.slice().sort((a, b) => {
@@ -1784,7 +1971,7 @@
         current: { followers: null, following: null },
         vip: new Set(),
         rel: { tab: 'mutual', query: '', sort: 'original', hideVip: false, data: null },
-        diff: { type: 'followers', oldId: '', newId: '', tab: 'added', query: '', sort: 'original', data: null }
+        diff: { type: 'followers', oldId: '', newId: '', tab: 'added', query: '', sort: 'original', data: null, unlockedPairs: new Set() }
       };
 
       function saveStore() {
@@ -1880,12 +2067,37 @@
         });
       }
 
-      function ingestSnapshot(type, fileName, rawText, slot = 'main') {
+      function deleteSnapshot(type, snapId) {
+        const list = state.snapshots[type];
+        const idx = list.findIndex((s) => s.id === snapId);
+        if (idx < 0) return;
+        const removed = list.splice(idx, 1)[0];
+        if (state.current[type] && state.current[type].id === snapId) {
+          state.current[type] = list[0] || null;
+        }
+        if (state.diff.type === type) {
+          if (state.diff.oldId === snapId) state.diff.oldId = '';
+          if (state.diff.newId === snapId) state.diff.newId = '';
+          if (!state.diff.newId && list[0]) state.diff.newId = list[0].id;
+          if (!state.diff.oldId && list.length >= 2) {
+            const other = list.find((s) => s.id !== state.diff.newId);
+            if (other) state.diff.oldId = other.id;
+          }
+        }
+        document.getElementById('diff-banner').classList.remove('show');
+        saveStore();
+        renderAll();
+        toast(state.lang === 'zh' ? `已移除快照：${removed.fileName}` : `Removed snapshot: ${removed.fileName}`, 'ok');
+      }
+
+      function ingestSnapshot(type, fileName, rawText, slot = 'main', explicitExpected = null) {
         const parsed = parseAnyUserList(rawText, fileName);
         if (!parsed.users.length) {
           toast(state.lang === 'zh' ? `未在「${fileName}」中识别到有效用户名` : `No valid handles found in ${fileName}`, 'warn');
           return;
         }
+        const expInputEl = document.getElementById(`exp-${type}`);
+        const expectedTotal = parseExpectedTotal(explicitExpected !== null ? explicitExpected : (slot === 'main' && expInputEl ? expInputEl.value : null));
         const snap = {
           id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           type,
@@ -1893,6 +2105,7 @@
           format: parsed.format,
           importedAt: new Date().toISOString(),
           count: parsed.users.length,
+          expectedTotal,
           dupes: parsed.dupes,
           users: parsed.users
         };
@@ -1912,25 +2125,44 @@
         state.current[type] = snap;
         saveStore();
 
-        toast(state.lang === 'zh'
-          ? `已导入 ${fileName}：${snap.count} 人（${parsed.format}）`
-          : `Imported ${fileName}: ${snap.count} handles (${parsed.format})`);
+        const health = evaluateSnapshotHealth(snap);
+        if (health.status === 'incomplete') {
+          toast(state.lang === 'zh'
+            ? `⚠️ 「${fileName}」仅解析 ${snap.count} 人，比预期总数少 ${health.missing} 人（疑似未加载全）`
+            : `⚠️ ${fileName} has ${snap.count} handles, missing ${health.missing} vs expected total`, 'warn');
+        } else {
+          toast(state.lang === 'zh'
+            ? `已导入 ${fileName}：${snap.count} 人（${parsed.format}）`
+            : `Imported ${fileName}: ${snap.count} handles (${parsed.format})`);
+        }
 
         if (prev) {
           state.diff.type = type;
           state.diff.oldId = prev.id;
           state.diff.newId = snap.id;
           const d = computeDiff(prev, snap);
+          const guard = evaluateDiffGuard(prev, snap, d);
           const b = document.getElementById('diff-banner');
           const bt = document.getElementById('diff-banner-text');
+          const goBtn = document.getElementById('btn-banner-go');
           const label = state.lang === 'zh'
             ? (type === 'followers' ? '粉丝名单' : '关注名单')
             : (type === 'followers' ? 'Followers' : 'Following');
-          bt.innerHTML = state.lang === 'zh'
-            ? `已自动对比新${label} <strong>${esc(snap.fileName)}</strong> vs 上一份 <strong>${esc(prev.fileName)}</strong>：` +
-              ` <span class="pill pill-green">+${d.added.length} 新增</span> <span class="pill pill-rose">-${d.removed.length} 取关</span>`
-            : `Auto-compared <strong>${esc(snap.fileName)}</strong> vs <strong>${esc(prev.fileName)}</strong>:` +
-              ` <span class="pill pill-green">+${d.added.length} New</span> <span class="pill pill-rose">-${d.removed.length} Lost</span>`;
+          if (guard.blocked) {
+            b.classList.add('warn-mode');
+            bt.innerHTML = state.lang === 'zh'
+              ? `⚠️ <strong>完整性校验已拦截历史对比</strong>：新导入的${label} <strong>${esc(snap.fileName)}</strong>（${snap.count} 人）疑似未加载完整，已暂停展示取关名单以防误报。`
+              : `⚠️ <strong>Completeness Guard paused diff</strong>: <strong>${esc(snap.fileName)}</strong> (${snap.count}) looks incomplete — paused to prevent false unfollower alerts.`;
+            goBtn.textContent = state.lang === 'zh' ? '去核对 / 丢弃快照' : 'Review / Discard';
+          } else {
+            b.classList.remove('warn-mode');
+            bt.innerHTML = state.lang === 'zh'
+              ? `已自动对比新${label} <strong>${esc(snap.fileName)}</strong> vs 上一份 <strong>${esc(prev.fileName)}</strong>：` +
+                ` <span class="pill pill-green">+${d.added.length} 新增</span> <span class="pill pill-rose">-${d.removed.length} 取关</span>`
+              : `Auto-compared <strong>${esc(snap.fileName)}</strong> vs <strong>${esc(prev.fileName)}</strong>:` +
+                ` <span class="pill pill-green">+${d.added.length} New</span> <span class="pill pill-rose">-${d.removed.length} Lost</span>`;
+            goBtn.textContent = I18N[state.lang].viewDiff;
+          }
           b.classList.add('show');
         } else if (state.diff.type === type) {
           syncDiffDefaults(type);
@@ -1954,11 +2186,11 @@
         const t2 = new Date().toISOString();
 
         state.snapshots.followers = [
-          { id: 'demo_f_new', type: 'followers', fileName: 'demo-followers-today.txt', format: 'DEMO', importedAt: t2, count: newFollowers.length, dupes: 0, users: newFollowers },
-          { id: 'demo_f_old', type: 'followers', fileName: 'demo-followers-7d-ago.txt', format: 'DEMO', importedAt: t1, count: oldFollowers.length, dupes: 0, users: oldFollowers }
+          { id: 'demo_f_new', type: 'followers', fileName: 'demo-followers-today.txt', format: 'DEMO', importedAt: t2, count: newFollowers.length, expectedTotal: newFollowers.length, dupes: 0, users: newFollowers },
+          { id: 'demo_f_old', type: 'followers', fileName: 'demo-followers-7d-ago.txt', format: 'DEMO', importedAt: t1, count: oldFollowers.length, expectedTotal: oldFollowers.length, dupes: 0, users: oldFollowers }
         ];
         state.snapshots.following = [
-          { id: 'demo_g_new', type: 'following', fileName: 'demo-following-today.txt', format: 'DEMO', importedAt: t2, count: following.length, dupes: 0, users: following }
+          { id: 'demo_g_new', type: 'following', fileName: 'demo-following-today.txt', format: 'DEMO', importedAt: t2, count: following.length, expectedTotal: following.length, dupes: 0, users: following }
         ];
         state.current.followers = state.snapshots.followers[0];
         state.current.following = state.snapshots.following[0];
@@ -1993,6 +2225,8 @@
           const badge = document.getElementById(`badge-${type}`);
           const meta = document.getElementById(`meta-${type}`);
           const snapsEl = document.getElementById(`snaps-${type}`);
+          const expInput = document.getElementById(`exp-${type}`);
+          const verifyEl = document.getElementById(`verify-${type}`);
           const hLen = state.snapshots[type].length;
           snapsEl.textContent = hLen ? (state.lang === 'zh' ? `${hLen} 份快照` : `${hLen} snaps`) : '';
 
@@ -2001,12 +2235,34 @@
             badge.style.display = 'inline-flex';
             badge.textContent = `${snap.count.toLocaleString()}`;
             meta.innerHTML = `<span class="dz-file">${esc(snap.fileName)}</span><span>${fmtTime(snap.importedAt)} · ${esc(snap.format || 'TXT')}</span>`;
+            if (document.activeElement !== expInput) {
+              expInput.value = snap.expectedTotal ? String(snap.expectedTotal) : '';
+            }
+            const h = evaluateSnapshotHealth(snap);
+            if (h.status === 'ok') {
+              verifyEl.innerHTML = state.lang === 'zh'
+                ? `<span class="pill pill-green">✓ 总数校验通过 (${snap.count}/${h.expectedTotal})</span>`
+                : `<span class="pill pill-green">✓ Verified (${snap.count}/${h.expectedTotal})</span>`;
+            } else if (h.status === 'warn') {
+              verifyEl.innerHTML = state.lang === 'zh'
+                ? `<span class="pill pill-amber">⚠ 略有偏差 (少 ${h.missing} 人)</span>`
+                : `<span class="pill pill-amber">⚠ Slight gap (-${h.missing})</span>`;
+            } else if (h.status === 'incomplete') {
+              verifyEl.innerHTML = state.lang === 'zh'
+                ? `<span class="pill pill-rose">🚫 疑似未加载全 (缺 ${h.missing} 人 / -${h.missingPct.toFixed(1)}%)</span>`
+                : `<span class="pill pill-rose">🚫 Incomplete (-${h.missing} / -${h.missingPct.toFixed(1)}%)</span>`;
+            } else {
+              verifyEl.innerHTML = state.lang === 'zh'
+                ? `<span>填主页总数可防虚拟列表漏人</span>`
+                : `<span>Optional: prevents partial-list false alerts</span>`;
+            }
           } else {
             dz.classList.remove('loaded');
             badge.style.display = 'none';
             meta.innerHTML = state.lang === 'zh'
               ? `<span>尚未导入（可直接点右上角「加载示例数据」体验）</span>`
               : `<span>Not loaded yet (or click "Load Demo Data" above)</span>`;
+            verifyEl.innerHTML = '';
           }
         }
       }
@@ -2197,7 +2453,11 @@
         const buildOpts = (selId) => {
           if (!list.length) return `<option value="">-- ${state.lang === 'zh' ? '暂无快照' : 'No snapshots'} --</option>`;
           return [`<option value="">-- ${state.lang === 'zh' ? '请选择' : 'Select'} --</option>`].concat(
-            list.map((s, i) => `<option value="${esc(s.id)}" ${s.id === selId ? 'selected' : ''}>${i === 0 ? '[Latest] ' : ''}${esc(s.fileName)} (${s.count} · ${fmtTime(s.importedAt)})</option>`)
+            list.map((s, i) => {
+              const h = evaluateSnapshotHealth(s);
+              const flag = h.status === 'incomplete' ? '⚠️[疑似残缺] ' : (h.status === 'ok' ? '✓ ' : '');
+              return `<option value="${esc(s.id)}" ${s.id === selId ? 'selected' : ''}>${flag}${i === 0 ? '[Latest] ' : ''}${esc(s.fileName)} (${s.count} · ${fmtTime(s.importedAt)})</option>`;
+            })
           ).join('');
         };
 
@@ -2206,8 +2466,10 @@
 
         const oldS = findSnap(type, state.diff.oldId);
         const newS = findSnap(type, state.diff.newId);
-        document.getElementById('diff-old-cnt').textContent = oldS ? `${oldS.count}` : '';
-        document.getElementById('diff-new-cnt').textContent = newS ? `${newS.count}` : '';
+        document.getElementById('diff-old-cnt').textContent = oldS ? `${oldS.count}${oldS.expectedTotal ? ' / ' + oldS.expectedTotal : ''}` : '';
+        document.getElementById('diff-new-cnt').textContent = newS ? `${newS.count}${newS.expectedTotal ? ' / ' + newS.expectedTotal : ''}` : '';
+        document.getElementById('btn-del-old-snap').disabled = !oldS;
+        document.getElementById('btn-del-new-snap').disabled = !newS;
 
         renderTrend(type);
 
@@ -2216,6 +2478,8 @@
         const badge = document.getElementById('badge-mode-diff');
         const listEl = document.getElementById('diff-list');
         const metaEl = document.getElementById('diff-meta');
+        const unlockedBar = document.getElementById('guard-unlocked-bar');
+        unlockedBar.style.display = 'none';
 
         if (!diff) {
           badge.textContent = list.length === 1 ? '1 snap' : '-';
@@ -2226,6 +2490,62 @@
           metaEl.textContent = state.lang === 'zh' ? '需要至少两份同类名单进行对比' : 'Need at least 2 snapshots to compare';
           listEl.innerHTML = `<div class="empty"><h3>${state.lang === 'zh' ? '再导入一份新名单即可自动比出新关注与取关' : 'Import a second list to detect new fans & unfollowers'}</h3><p>${state.lang === 'zh' ? '你可以拖入新文件到顶部，或直接点击上方「导入旧文件 / 导入新文件」。' : 'Drop a newer list above, or load two files directly using the buttons above.'}</p></div>`;
           return;
+        }
+
+        const guard = evaluateDiffGuard(oldS, newS, diff);
+        const pairKey = `${oldS.id}::${newS.id}`;
+        const isUnlocked = state.diff.unlockedPairs.has(pairKey);
+
+        if (guard.blocked && !isUnlocked) {
+          badge.textContent = state.lang === 'zh' ? '⚠ 待校验' : '⚠ Guard';
+          document.getElementById('ds-old').textContent = diff.oldCount.toLocaleString();
+          document.getElementById('ds-new').textContent = diff.newCount.toLocaleString();
+          const netEl = document.getElementById('ds-net');
+          netEl.textContent = (diff.net > 0 ? '+' : '') + diff.net.toLocaleString();
+          netEl.className = 'stat-val c-amber';
+          document.getElementById('ds-added').textContent = '🔒';
+          document.getElementById('ds-removed').textContent = '🔒';
+          ['added', 'removed', 'unchanged'].forEach((k) => document.getElementById(`dtc-${k}`).textContent = '🔒');
+          document.getElementById('btn-diff-copy').disabled = true;
+          document.getElementById('btn-diff-txt').disabled = true;
+          metaEl.innerHTML = `<span>${esc(oldS.fileName)} → ${esc(newS.fileName)}</span><span style="color:var(--amber);">${state.lang === 'zh' ? '完整性校验已暂停对比' : 'Diff locked by Completeness Guard'}</span>`;
+
+          const reasonHtml = guard.reasons.map((r) => {
+            if (r.code === 'new_incomplete') {
+              return state.lang === 'zh'
+                ? `<li><strong>新名单疑似未加载完整</strong>：实际解析 <strong>${r.actual}</strong> 人，低于你填写的 X 主页总数 <strong>${r.expected}</strong> 人（缺失 <strong>${r.missing}</strong> 人 / -${r.missingPct.toFixed(1)}%）。</li>`
+                : `<li><strong>Latest list looks incomplete</strong>: parsed <strong>${r.actual}</strong> vs expected X total <strong>${r.expected}</strong> (missing <strong>${r.missing}</strong> / -${r.missingPct.toFixed(1)}%).</li>`;
+            }
+            if (r.code === 'old_incomplete') {
+              return state.lang === 'zh'
+                ? `<li><strong>旧基准名单疑似不完整</strong>：实际解析 <strong>${r.actual}</strong> 人，低于预期总数 <strong>${r.expected}</strong> 人（缺失 <strong>${r.missing}</strong> 人 / -${r.missingPct.toFixed(1)}%）。</li>`
+                : `<li><strong>Baseline list looks incomplete</strong>: parsed <strong>${r.actual}</strong> vs expected <strong>${r.expected}</strong> (missing <strong>${r.missing}</strong> / -${r.missingPct.toFixed(1)}%).</li>`;
+            }
+            return state.lang === 'zh'
+              ? `<li><strong>检测到人数异常骤降</strong>：从旧名单 <strong>${r.oldCount}</strong> 人骤降至 <strong>${r.newCount}</strong> 人（减少 <strong>${r.drop}</strong> 人 / -${r.dropPct.toFixed(1)}%，流失占比 ${r.removedPct.toFixed(1)}%），高度疑似 X 虚拟列表未滚到底或导出中断。</li>`
+              : `<li><strong>Sudden count drop detected</strong>: dropped from <strong>${r.oldCount}</strong> to <strong>${r.newCount}</strong> (-${r.drop} / -${r.dropPct.toFixed(1)}%). Likely caused by an incomplete virtual-list scroll or interrupted export.</li>`;
+          }).join('');
+
+          listEl.innerHTML = `
+            <div class="gate-box">
+              <h3>🛡️ ${state.lang === 'zh' ? '完整性校验拦截：暂不开放本次历史对比' : 'Completeness Guard: Historical Diff Paused'}</h3>
+              <ul class="gate-reasons">${reasonHtml}</ul>
+              <p class="gate-tip">${state.lang === 'zh'
+                ? '为防止虚拟列表漏人导致大面积“误报取关”，建议丢弃残缺快照，改用 X 官方「下载数据存档」(follower.js / following.js) 或确认滚到底后重新导入。'
+                : 'To avoid false unfollower alerts from partially loaded lists, we recommend discarding the incomplete snapshot and re-importing from X’s official archive or a fully scrolled export.'}</p>
+              <div class="gate-actions">
+                <button class="btn btn-primary btn-sm" data-discard-snap="${esc(newS.id)}">🗑️ ${state.lang === 'zh' ? '丢弃这份残缺的新快照（推荐）' : 'Discard Incomplete New Snapshot'}</button>
+                <button class="btn btn-sm" data-unlock-pair="${esc(pairKey)}">🔓 ${state.lang === 'zh' ? '我确认名单无误，强制解锁查看对比' : 'List is Accurate — Unlock Diff Anyway'}</button>
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (guard.blocked && isUnlocked) {
+          unlockedBar.style.display = 'flex';
+          unlockedBar.innerHTML =
+            `<span>⚠️ ${state.lang === 'zh' ? '你已手动强制解锁此对比（原始名单触发了完整性风险提示，请谨慎核对取关结果）' : 'Manually unlocked despite completeness warning — verify results carefully'}</span>` +
+            `<button class="btn btn-sm" data-relock-pair="${esc(pairKey)}">🔒 ${state.lang === 'zh' ? '重新锁定' : 'Re-lock'}</button>`;
         }
 
         badge.textContent = `+${diff.added.length}/-${diff.removed.length}`;
@@ -2311,7 +2631,7 @@
         ctx.fillText(handle, 64, 86);
 
         ctx.fillStyle = P.muted;
-        ctx.font = '600 18px monospace';
+        ctx.font = '600 18px Consolas, "Segoe UI", sans-serif';
         const dateStr = new Date().toISOString().slice(0, 10);
         ctx.textAlign = 'right';
         ctx.fillText(`AUDIT DATE · ${dateStr}`, W - 64, 86);
@@ -2353,7 +2673,7 @@
           ctx.fillText(c.label, x + 24, startY + 46);
 
           ctx.fillStyle = c.color;
-          ctx.font = '800 46px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.font = '800 46px "Segoe UI", Consolas, Arial, sans-serif';
           ctx.fillText(c.val, x + 24, startY + 114);
         });
 
@@ -2384,7 +2704,7 @@
           ctx.fillText(c.label, x + 26, rowY + 50);
 
           ctx.fillStyle = c.color;
-          ctx.font = '800 44px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.font = '800 44px "Segoe UI", Consolas, Arial, sans-serif';
           ctx.fillText(c.val, x + 26, rowY + 122);
         });
 
@@ -2401,7 +2721,7 @@
 
         ctx.textAlign = 'right';
         ctx.fillStyle = P.accent;
-        ctx.font = '700 18px monospace';
+        ctx.font = '700 18px Consolas, "Segoe UI", sans-serif';
         ctx.fillText('100% LOCAL · ZERO LOGIN', W - 64, H - 36);
         ctx.textAlign = 'left';
       }
@@ -2426,7 +2746,19 @@
       function bindDrop(type) {
         const dz = document.getElementById(`drop-${type}`);
         const inp = document.getElementById(`file-${type}`);
-        dz.addEventListener('click', () => inp.click());
+        const expInp = document.getElementById(`exp-${type}`);
+        dz.addEventListener('click', (e) => {
+          if (e.target.closest('[data-stop-drop]')) return;
+          inp.click();
+        });
+        expInp.addEventListener('input', () => {
+          if (state.current[type]) {
+            state.current[type].expectedTotal = parseExpectedTotal(expInp.value);
+            saveStore();
+            renderDropzones();
+            renderDiff();
+          }
+        });
         inp.addEventListener('change', async () => {
           if (inp.files && inp.files[0]) {
             ingestSnapshot(type, inp.files[0].name, await readText(inp.files[0]));
@@ -2469,8 +2801,10 @@
           const type = document.getElementById('paste-type').value;
           const lbl = document.getElementById('paste-label').value.trim() || `pasted-${new Date().toISOString().slice(0, 10)}.txt`;
           const txt = document.getElementById('paste-text').value;
-          ingestSnapshot(type, lbl, txt);
+          const expVal = document.getElementById('paste-expected').value;
+          ingestSnapshot(type, lbl, txt, 'main', expVal);
           document.getElementById('paste-text').value = '';
+          document.getElementById('paste-expected').value = '';
           closeM('modal-paste');
         });
 
@@ -2587,6 +2921,16 @@
         const fdn = document.getElementById('file-diff-new');
         document.getElementById('btn-diff-old-up').addEventListener('click', () => fdo.click());
         document.getElementById('btn-diff-new-up').addEventListener('click', () => fdn.click());
+        document.getElementById('btn-del-old-snap').addEventListener('click', () => {
+          if (state.diff.oldId && confirm(state.lang === 'zh' ? '确定删除这条旧快照吗？' : 'Delete this baseline snapshot?')) {
+            deleteSnapshot(state.diff.type, state.diff.oldId);
+          }
+        });
+        document.getElementById('btn-del-new-snap').addEventListener('click', () => {
+          if (state.diff.newId && confirm(state.lang === 'zh' ? '确定删除这条新快照吗？' : 'Delete this latest snapshot?')) {
+            deleteSnapshot(state.diff.type, state.diff.newId);
+          }
+        });
         fdo.addEventListener('change', async () => { if (fdo.files[0]) { ingestSnapshot(state.diff.type, fdo.files[0].name, await readText(fdo.files[0]), 'diff-old'); fdo.value = ''; } });
         fdn.addEventListener('change', async () => { if (fdn.files[0]) { ingestSnapshot(state.diff.type, fdn.files[0].name, await readText(fdn.files[0]), 'main'); fdn.value = ''; } });
 
@@ -2654,6 +2998,23 @@
           const copyBtn = e.target.closest('[data-copy-u]');
           if (copyBtn) {
             copyStr('@' + copyBtn.dataset.copyU, `Copied @${copyBtn.dataset.copyU}`);
+            return;
+          }
+          const discardBtn = e.target.closest('[data-discard-snap]');
+          if (discardBtn) {
+            deleteSnapshot(state.diff.type, discardBtn.dataset.discardSnap);
+            return;
+          }
+          const unlockBtn = e.target.closest('[data-unlock-pair]');
+          if (unlockBtn) {
+            state.diff.unlockedPairs.add(unlockBtn.dataset.unlockPair);
+            renderDiff();
+            return;
+          }
+          const relockBtn = e.target.closest('[data-relock-pair]');
+          if (relockBtn) {
+            state.diff.unlockedPairs.delete(relockBtn.dataset.relockPair);
+            renderDiff();
           }
         });
       }
